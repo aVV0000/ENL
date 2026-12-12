@@ -1,0 +1,297 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic');
+
+:root {
+    --glass: rgba(255, 255, 255, 0.07);
+    --glass-strong: rgba(30, 27, 38, 0.78);
+    --glass-hover: rgba(255, 255, 255, 0.14);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f1eef8;
+    --muted: #b9b3c9;
+    --accent: #8b7cf6;
+    --accent-2: #5ab0ff;
+    --accent-grad: linear-gradient(135deg, #8b7cf6, #5ab0ff);
+    --danger: #f0647a;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+body {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- поля ввода ---------- */
+input,
+select {
+    font-family: inherit;
+    background: var(--glass) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    outline: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+input::placeholder {
+    color: var(--muted);
+}
+
+input:focus,
+select:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.25);
+}
+
+select option {
+    background: #1e1b26;
+    color: var(--text);
+}
+
+/* ---------- основные кнопки ---------- */
+button {
+    font-family: inherit;
+}
+
+.Back,
+.last_page,
+.Sing,
+.plus,
+.Nav_Page,
+.side_link,
+.study_btn,
+.swap_btn,
+.all_tab,
+.trash_clear,
+.del_btn,
+.create,
+.outt,
+.trash_btns button,
+.all_list li button,
+.SingAccount button {
+    background: var(--glass) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.Back:hover,
+.last_page:hover,
+.Sing:hover,
+.plus:hover,
+.Nav_Page:hover,
+.side_link:hover,
+.study_btn:hover,
+.swap_btn:hover,
+.all_tab:hover,
+.trash_clear:hover,
+.del_btn:hover,
+.create:hover,
+.outt:hover,
+.trash_btns button:hover,
+.all_list li button:hover,
+.SingAccount button:hover {
+    background: var(--glass-hover) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* главные действия — акцентный градиент */
+.plus,
+.create,
+.all_tab.active,
+.SingAccount button {
+    background: var(--accent-grad) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+
+.plus:hover,
+.create:hover,
+.all_tab.active:hover,
+.SingAccount button:hover {
+    background: var(--accent-grad) !important;
+    filter: brightness(1.1);
+}
+
+/* опасные действия */
+.del_btn,
+.trash_btns button:last-child {
+    color: #ff9aa9 !important;
+}
+
+/* кнопки-ссылки без фона */
+.reg2,
+.eye,
+.close_panel,
+.deck_title_link {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none;
+}
+
+.reg2 {
+    color: var(--accent-2) !important;
+}
+
+.deck_title_link {
+    color: var(--text) !important;
+    text-decoration-color: var(--accent);
+}
+
+.deck_title_link:hover {
+    color: var(--accent-2) !important;
+    transform: none;
+}
+
+/* ---------- стопки ---------- */
+body .deck_list .deck {
+    background: var(--glass) !important;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.2s, background 0.2s, border-color 0.2s;
+}
+
+body .deck_list .deck:hover {
+    background: var(--glass-hover) !important;
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.deck_count {
+    color: var(--accent-2);
+    font-weight: 800;
+}
+
+/* ---------- боковая панель ---------- */
+.side_panel {
+    background: var(--glass-strong) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-left: 1px solid var(--border);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.4);
+}
+
+.overlay {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+/* ---------- окна и списки ---------- */
+.modal {
+    background: var(--glass-strong) !important;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.list_page {
+    background: rgba(22, 20, 30, 0.92) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.list_page .word_list li,
+.all_list li,
+.trash_list li {
+    background: var(--glass) !important;
+    border: 1px solid var(--border);
+    border-radius: 14px !important;
+    box-shadow: var(--shadow);
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.word_card:hover {
+    background: var(--glass-hover) !important;
+    border-color: var(--accent);
+}
+
+.all_list li small {
+    color: var(--muted);
+}
+
+/* ---------- карточка слова ---------- */
+.study_word {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
+
+.ok {
+    color: #5fe3a1 !important;
+    font-weight: 700;
+}
+
+.bad {
+    color: var(--danger) !important;
+    font-weight: 700;
+}
+
+/* ---------- меню ---------- */
+.achievements h1 {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.line {
+    background: var(--accent-grad) !important;
+    border-radius: 2px;
+}
+
+.goal {
+    padding: 14px 18px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.new_words_time,
+.new_words_time_all,
+.fire {
+    font-weight: 800;
+}
+
+/* ---------- мелочи ---------- */
+.notwords {
+    color: var(--muted);
+}
+
+* {
+    scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
