@@ -24,6 +24,9 @@ export default function NavigaTionButton() {
             <nav className={open ? 'side_panel open' : 'side_panel'}>
                 <button className="close_panel" onClick={() => setOpen(false)}>✕</button>
                 <button className="side_link" onClick={study}>Изучать материал</button>
+                <button className="side_link" onClick={() => go('/All')}>Все данные</button>
+                <button className="side_link" onClick={() => go('/Trash')}>Корзина</button>
+                <button className="side_link" onClick={() => go('/Settings')}>Настройки</button>
             </nav>
         </div>
     );

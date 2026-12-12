@@ -11,7 +11,6 @@ import Deck from './Pages/Deck.jsx';
 import Trash from './Pages/Trash.jsx';
 import All from './Pages/All.jsx';
 import Settings from './Pages/Settings.jsx';
-import BottomBar from './Elements_page/BottomBar.jsx';
 
 function App() {
     return (
@@ -30,7 +29,6 @@ function App() {
                 <Route path="/All" element={<All />} />
                 <Route path="/Settings" element={<Settings />} />
             </Routes>
-            <BottomBar />
         </BrowserRouter>
     );
 }

@@ -31,7 +31,7 @@
 
 .page_top .plus {
     position: fixed;
-    bottom: calc(clamp(12px, 2.5vh, 24px) + var(--bar-h, 64px));
+    bottom: clamp(12px, 2.5vh, 24px);
     left: clamp(12px, 2.5vw, 24px);
     z-index: 5;
     margin: 0;
