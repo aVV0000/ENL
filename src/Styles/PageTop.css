@@ -2,9 +2,20 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
+    gap: clamp(6px, 1.2vw, 12px);
     padding: clamp(6px, 1.5vh, 14px) clamp(10px, 3vw, 24px);
     padding-right: calc(clamp(10px, 3vw, 24px) + clamp(40px, 6vw, 56px) + 12px);
     box-sizing: border-box;
+}
+
+.page_top .section_select {
+    flex-shrink: 0;
+    height: clamp(40px, 6vh, 48px);
+    padding: 0 clamp(8px, 1.5vw, 14px);
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+    cursor: pointer;
 }
 
 .page_top .deck_search {
@@ -20,7 +31,7 @@
 
 .page_top .plus {
     position: fixed;
-    bottom: clamp(12px, 2.5vh, 24px);
+    bottom: calc(clamp(12px, 2.5vh, 24px) + var(--bar-h, 64px));
     left: clamp(12px, 2.5vw, 24px);
     z-index: 5;
     margin: 0;

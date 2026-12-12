@@ -7,6 +7,12 @@ import '../Styles/DeckList.css';
 import '../Styles/Plus.css';
 import '../Styles/PageTop.css';
 
+const SECTIONS = [
+    { value: 'Words', name: 'Слова' },
+    { value: 'Speak', name: 'Разговорный' },
+    { value: 'Rules', name: 'Правила' },
+];
+
 export default function DeckList({ page }) {
     const [data, setData] = useState({ items: [], decks: [] });
     const [search, setSearch] = useState('');
@@ -16,6 +22,10 @@ export default function DeckList({ page }) {
     const navigate = useNavigate();
     const pressTimer = useRef(null);
     const longPressed = useRef(false);
+
+    useEffect(() => {
+        localStorage.setItem('lastStudy', page);
+    }, [page]);
 
     useEffect(() => {
         loadData().then(setData).catch(() => {});
@@ -98,6 +108,15 @@ export default function DeckList({ page }) {
     return (
         <div className="deck_page">
             <div className="page_top">
+                <select
+                    className="section_select"
+                    value={page}
+                    onChange={(e) => navigate('/' + e.target.value)}
+                >
+                    {SECTIONS.map((s) => (
+                        <option key={s.value} value={s.value}>{s.name}</option>
+                    ))}
+                </select>
                 <input
                     className="deck_search"
                     type="text"

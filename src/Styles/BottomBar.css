@@ -1,0 +1,59 @@
+:root {
+    --bar-h: 64px;
+}
+
+.bottom_bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--bar-h);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 clamp(12px, 2.5vw, 24px);
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 15;
+}
+
+.bar_group {
+    display: flex;
+    gap: clamp(8px, 1.5vw, 14px);
+}
+
+.bar_btn {
+    pointer-events: auto;
+    height: 42px;
+    padding: 0 clamp(12px, 2.5vw, 20px);
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    font-weight: 600;
+    color: aliceblue;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+
+.bar_btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* освобождаем место под панель на всех страницах */
+.dl_bottom,
+.all_bottom,
+.trash_bottom {
+    padding-bottom: var(--bar-h) !important;
+    flex-basis: calc(clamp(70px, 12vh, 100px) + var(--bar-h)) !important;
+}
+
+.Deck_page {
+    padding-bottom: calc(clamp(80px, 14vh, 110px) + var(--bar-h)) !important;
+}
+
+.Back,
+.last_page {
+    bottom: calc(clamp(12px, 2.5vh, 24px) + var(--bar-h));
+}

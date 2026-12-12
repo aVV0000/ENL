@@ -111,7 +111,7 @@ function Menu() {
           </h2>
         </div>
 
-        <button className='start_learning' onClick={() => navigate('/Words')}>
+        <button className='start_learning' onClick={() => navigate('/' + (localStorage.getItem('lastStudy') || 'Words'))}>
           start learning
         </button>
       </div>
