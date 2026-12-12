@@ -82,10 +82,15 @@
 }
 
 .start_learning {
-    background-color: rgb(122, 90, 66);
-    color: aliceblue;
+    margin-top: clamp(20px, 4vh, 40px);
     padding: 14px 60px;
-    margin-top: clamp(30px, 6vh, 60px);
+    background: linear-gradient(135deg, #8b7cf6, #5ab0ff);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    font-weight: 700;
+    cursor: pointer;
 }
 
 @media (max-width: 800px) {
@@ -108,4 +113,21 @@
     .achievements_text {
         text-align: center;
     }
+}
+
+.start_learning:hover {
+    filter: brightness(1.1);
+}
+
+.goal_edit {
+    cursor: pointer;
+    text-decoration: underline dotted;
+    text-underline-offset: 5px;
+}
+
+.goal_input {
+    width: 4.5ch;
+    padding: 2px 6px;
+    font-size: inherit;
+    text-align: center;
 }

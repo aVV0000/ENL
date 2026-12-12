@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import '../Styles/Menu.css';
 import '../index.css';
 import NavigaTionButton from '../Elements_page/NavigaTionButton.jsx';
-import { loadData } from '../api';
+import { loadData, saveData } from '../api';
 
-const DAILY_GOAL = 20;
+const DEFAULT_GOAL = 20;
 const dayKey = (d) => d.toLocaleDateString('sv-SE');
 
 function calcStats(data) {
@@ -33,12 +33,16 @@ function calcStats(data) {
     cursor.setDate(cursor.getDate() - 1);
   }
 
-  return { total, month, today, streak };
+  const goal = data?.stats?.goal || DEFAULT_GOAL;
+
+  return { total, month, today, streak, goal };
 }
 
 function Menu() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [goalInput, setGoalInput] = useState('');
 
   useEffect(() => {
     if (localStorage.getItem('token')) {
@@ -47,6 +51,23 @@ function Menu() {
   }, []);
 
   const s = calcStats(data);
+
+  function startEditGoal() {
+    if (!data) return;
+    setGoalInput(String(s.goal));
+    setEditingGoal(true);
+  }
+
+  async function saveGoal() {
+    setEditingGoal(false);
+    const n = Math.round(Number(goalInput));
+    if (!n || n < 1 || n > 1000 || n === s.goal) return;
+    const next = { ...data, stats: { ...(data.stats || {}), goal: n } };
+    setData(next);
+    try {
+      await saveData(next);
+    } catch {}
+  }
 
   return (
     <div className="main_menu">
@@ -64,8 +85,35 @@ function Menu() {
         <br />
         <p>You’ve kept the streak going for <span className='fire'>{s.streak}</span>days now</p>
         <div className='goal'>
-          <h2>your daily word count goal <span className='day'> ({s.today}/{DAILY_GOAL}) </span></h2>
+          <h2>
+            your daily word count goal{' '}
+            {editingGoal ? (
+              <span className='day'>
+                ({s.today}/
+                <input
+                  className='goal_input'
+                  type='number'
+                  min='1'
+                  max='1000'
+                  autoFocus
+                  value={goalInput}
+                  onChange={(e) => setGoalInput(e.target.value)}
+                  onBlur={saveGoal}
+                  onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}
+                />
+                )
+              </span>
+            ) : (
+              <span className='day goal_edit' onClick={startEditGoal} title='Нажмите, чтобы изменить цель'>
+                ({s.today}/{s.goal})
+              </span>
+            )}
+          </h2>
         </div>
+
+        <button className='start_learning' onClick={() => navigate('/Words')}>
+          start learning
+        </button>
       </div>
     </div>
   );
