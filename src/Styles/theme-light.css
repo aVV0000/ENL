@@ -1,0 +1,70 @@
+html[data-theme="light"] {
+    --glass: rgba(255, 255, 255, 0.7);
+    --glass-strong: rgba(255, 255, 255, 0.94);
+    --glass-hover: rgba(255, 255, 255, 0.98);
+    --border: rgba(31, 27, 51, 0.15);
+    --text: #1f1b33;
+    --muted: #6a6585;
+    --shadow: 0 6px 18px rgba(60, 50, 120, 0.15);
+}
+
+html[data-theme="light"] body {
+    background-color: #f4f2fb;
+    color: var(--text);
+}
+
+html[data-theme="light"] body::before {
+    background:
+        radial-gradient(60% 50% at 12% 8%, rgba(139, 124, 246, 0.28), transparent 70%),
+        radial-gradient(50% 45% at 92% 18%, rgba(90, 176, 255, 0.24), transparent 70%),
+        radial-gradient(70% 50% at 50% 105%, rgba(139, 124, 246, 0.18), transparent 70%),
+        linear-gradient(160deg, #faf9ff, #ebe8f7);
+}
+
+html[data-theme="light"] .All,
+html[data-theme="light"] .Trash,
+html[data-theme="light"] .Settings,
+html[data-theme="light"] .study,
+html[data-theme="light"] .modal,
+html[data-theme="light"] .list_page,
+html[data-theme="light"] .Account_page,
+html[data-theme="light"] .regPage,
+html[data-theme="light"] .Sing_page,
+html[data-theme="light"] .Add {
+    color: var(--text);
+}
+
+html[data-theme="light"] .list_page {
+    background: rgba(250, 249, 255, 0.97) !important;
+}
+
+html[data-theme="light"] .modal {
+    box-shadow: 0 20px 50px rgba(60, 50, 120, 0.25);
+}
+
+html[data-theme="light"] .side_panel {
+    box-shadow: -10px 0 30px rgba(60, 50, 120, 0.2);
+}
+
+html[data-theme="light"] .overlay {
+    background: rgba(31, 27, 51, 0.35);
+}
+
+html[data-theme="light"] select option {
+    background: #ffffff;
+    color: #1f1b33;
+}
+
+html[data-theme="light"] .del_btn,
+html[data-theme="light"] .trash_btns button:last-child {
+    color: #d23a55 !important;
+}
+
+html[data-theme="light"] .ok {
+    color: #1f9d63 !important;
+}
+
+html[data-theme="light"] .close_panel,
+html[data-theme="light"] .eye {
+    color: var(--text) !important;
+}

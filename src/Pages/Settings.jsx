@@ -10,6 +10,7 @@ export default function Settings() {
     const [data, setData] = useState(null);
     const [goal, setGoal] = useState('20');
     const [message, setMessage] = useState('');
+    const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
 
     useEffect(() => {
         loadData()
@@ -19,6 +20,12 @@ export default function Settings() {
             })
             .catch(() => setMessage('Войдите в аккаунт'));
     }, []);
+
+    function chooseTheme(t) {
+        setTheme(t);
+        localStorage.setItem('theme', t);
+        document.documentElement.setAttribute('data-theme', t);
+    }
 
     async function saveGoal() {
         const n = Math.round(Number(goal));
@@ -47,6 +54,22 @@ export default function Settings() {
             <h1>Настройки</h1>
 
             <div className="settings_box">
+                <label>Изображение</label>
+                <div className="theme_switch">
+                    <button
+                        className={theme === 'dark' ? 'study_btn theme_on' : 'study_btn'}
+                        onClick={() => chooseTheme('dark')}
+                    >
+                        Тёмная
+                    </button>
+                    <button
+                        className={theme === 'light' ? 'study_btn theme_on' : 'study_btn'}
+                        onClick={() => chooseTheme('light')}
+                    >
+                        Светлая
+                    </button>
+                </div>
+
                 <label>Цель слов на день</label>
                 <input
                     type="number"
