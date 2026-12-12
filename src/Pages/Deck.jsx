@@ -1,42 +1,10 @@
-
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Back_button from '../Elements_page/Back_button.jsx';
 import NavigaTionButton from '../Elements_page/NavigaTionButton.jsx';
 import { loadData, saveData } from '../api';
 import '../Styles/Deck.css';
 import '../Styles/Plus.css';
-
-
-async function getTranslations(word) {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(word)}`;
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error('Ошибка перевода');
-    }
-
-    const data = await response.json();
-
-    const translations = [];
-
-    // Основной перевод
-    (data[0] || []).forEach(item => {
-        if (item?.[0]) translations.push(item[0].trim());
-    });
-
-    // Дополнительные словарные варианты
-    (data[1] || []).forEach(entry => {
-        (entry?.[1] || []).forEach(item => {
-            if (item?.[0]) translations.push(item[0].trim());
-        });
-    });
-
-    return [...new Set(
-        translations.filter(Boolean)
-    )].slice(0, 10);
-}
 
 export default function Deck() {
     const { id } = useParams();
@@ -49,9 +17,7 @@ export default function Deck() {
     const [index, setIndex] = useState(0);
     const [answer, setAnswer] = useState('');
     const [result, setResult] = useState(null);
-    const [reversed, setReversed] = useState(
-        () => localStorage.getItem('rev_' + id) === '1'
-    );
+    const [reversed, setReversed] = useState(() => localStorage.getItem('rev_' + id) === '1');
 
     const [showForm, setShowForm] = useState(false);
     const [showList, setShowList] = useState(false);
@@ -60,66 +26,21 @@ export default function Deck() {
     const [comment, setComment] = useState('');
     const [message, setMessage] = useState('');
 
-    // Подсказки перевода
-    const [translations, setTranslations] = useState([]);
-    const [loadingTranslation, setLoadingTranslation] = useState(false);
-
-    const requestNumber = useRef(0);
-
-    // Автоматический поиск перевода при вводе слова
-    useEffect(() => {
-        const englishWord = word.trim();
-        const currentRequest = ++requestNumber.current;
-
-        setTranslations([]);
-        setLoadingTranslation(false);
-
-        if (!englishWord || !/^[a-zA-Z\s'-]+$/.test(englishWord)) {
-            return;
-        }
-
-        const timer = setTimeout(async () => {
-            setLoadingTranslation(true);
-
-            try {
-                const results = await getTranslations(englishWord);
-
-                if (currentRequest === requestNumber.current) {
-                    setTranslations(results);
-                }
-            } catch {
-                if (currentRequest === requestNumber.current) {
-                    setTranslations([]);
-                }
-            } finally {
-                if (currentRequest === requestNumber.current) {
-                    setLoadingTranslation(false);
-                }
-            }
-        }, 500);
-
-        return () => clearTimeout(timer);
-    }, [word]);
+    const [editItem, setEditItem] = useState(null);
+    const [editMessage, setEditMessage] = useState('');
 
     useEffect(() => {
         loadData().then(setData).catch(() => {});
     }, []);
 
     const deck = data.decks.find((d) => d.id === deckId);
-
     const pos = (item) => {
         const p = order.indexOf(item.id);
         return p === -1 ? 999999 : p;
     };
-
-    const deckItems = data.items.filter(
-        (i) => i.deckId === deckId && !i.deleted
-    );
-
+    const deckItems = data.items.filter((i) => i.deckId === deckId && !i.deleted);
     const words = deckItems
-        .filter((i) =>
-            i.word.toLowerCase().includes(search.trim().toLowerCase())
-        )
+        .filter((i) => i.word.toLowerCase().includes(search.trim().toLowerCase()))
         .sort((a, b) => pos(a) - pos(b));
 
     const current = words.length ? words[index % words.length] : null;
@@ -137,12 +58,10 @@ export default function Deck() {
 
     function shuffle() {
         const ids = deckItems.map((i) => i.id);
-
         for (let i = ids.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [ids[i], ids[j]] = [ids[j], ids[i]];
         }
-
         setOrder(ids);
         setIndex(0);
         setAnswer('');
@@ -151,25 +70,17 @@ export default function Deck() {
 
     function toggleDirection() {
         const next = !reversed;
-
         setReversed(next);
         localStorage.setItem('rev_' + id, next ? '1' : '0');
-
         setAnswer('');
         setResult(null);
     }
 
     function check() {
         if (!current || result) return;
-
-        const expected = reversed
-            ? current.word
-            : current.translation;
-
+        const expected = reversed ? current.word : current.translation;
         const ok = answer.trim().toLowerCase() === expected.trim().toLowerCase();
-
         setResult({ ok, correct: expected });
-
         setTimeout(() => {
             setIndex((i) => i + 1);
             setAnswer('');
@@ -179,56 +90,80 @@ export default function Deck() {
 
     async function handleAddWord() {
         const w = word.trim();
-
         if (!w || !translation.trim()) {
             setMessage('Введите слово и перевод');
             return;
         }
-
-        const exists = deckItems.some(
-            (i) => i.word.toLowerCase() === w.toLowerCase()
-        );
-
+        const exists = deckItems.some((i) => i.word.toLowerCase() === w.toLowerCase());
         if (exists) {
             setMessage('Такое слово уже есть в этой стопке');
             return;
         }
-
         const updated = {
             ...data,
             items: [
                 ...data.items,
-                {
-                    id: Date.now(),
-                    page: deck?.page,
-                    deckId,
-                    word: w,
-                    translation: translation.trim(),
-                    comment,
-                },
+                { id: Date.now(), page: deck?.page, deckId, word: w, translation: translation.trim(), comment },
             ],
         };
-
         if (await save(updated, 'Не удалось сохранить')) {
             setWord('');
             setTranslation('');
             setComment('');
-            setTranslations([]);
             setMessage('Слово добавлено!');
         }
     }
 
-    function handleDelete(itemId) {
+    function openEdit(item) {
+        setEditItem({ ...item });
+        setEditMessage('');
+    }
+
+    async function handleSaveEdit() {
+        const w = editItem.word.trim();
+        const t = editItem.translation.trim();
+        if (!w || !t) {
+            setEditMessage('Введите слово и перевод');
+            return;
+        }
+        const exists = data.items.some(
+            (i) =>
+                i.id !== editItem.id &&
+                !i.deleted &&
+                i.deckId === editItem.deckId &&
+                i.word.toLowerCase() === w.toLowerCase()
+        );
+        if (exists) {
+            setEditMessage('Такое слово уже есть в этой стопке');
+            return;
+        }
+        const targetDeck = data.decks.find((d) => d.id === editItem.deckId);
         const updated = {
             ...data,
             items: data.items.map((i) =>
-                i.id === itemId
-                    ? { ...i, deleted: true, deletedAt: Date.now() }
+                i.id === editItem.id
+                    ? {
+                          ...i,
+                          word: w,
+                          translation: t,
+                          comment: editItem.comment,
+                          deckId: editItem.deckId,
+                          page: targetDeck?.page || i.page,
+                      }
                     : i
             ),
         };
+        if (await save(updated, 'Не удалось сохранить')) setEditItem(null);
+    }
 
-        save(updated, 'Не удалось удалить');
+    async function handleDeleteEdit() {
+        const updated = {
+            ...data,
+            items: data.items.map((i) =>
+                i.id === editItem.id ? { ...i, deleted: true, deletedAt: Date.now() } : i
+            ),
+        };
+        if (await save(updated, 'Не удалось удалить')) setEditItem(null);
     }
 
     return (
@@ -241,25 +176,13 @@ export default function Deck() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
-
-                <button
-                    className="plus"
-                    onClick={() => {
-                        setShowForm(true);
-                        setMessage('');
-                    }}
-                >
-                    +
-                </button>
+                <button className="plus" onClick={() => setShowForm(true)}>+</button>
             </div>
 
             <NavigaTionButton />
 
             <h1 className="deck_title">
-                <button
-                    className="deck_title_link"
-                    onClick={() => setShowList(true)}
-                >
+                <button className="deck_title_link" onClick={() => setShowList(true)}>
                     {deck?.name}
                 </button>
             </h1>
@@ -267,18 +190,10 @@ export default function Deck() {
             <div className="study">
                 {current ? (
                     <>
-                        <button
-                            className="swap_btn"
-                            onClick={toggleDirection}
-                            title="Поменять язык"
-                        >
-                            ⇄
-                        </button>
-
-                        <h2 className="study_word">
+                        <button className="swap_btn" onClick={toggleDirection} title="Поменять язык">⇄</button>
+                        <h2 className="study_word editable" onClick={() => openEdit(current)}>
                             {reversed ? current.translation : current.word}
                         </h2>
-
                         <input
                             className="study_input"
                             type="text"
@@ -286,35 +201,18 @@ export default function Deck() {
                             value={answer}
                             disabled={!!result}
                             onChange={(e) => setAnswer(e.target.value)}
-                            onKeyDown={(e) =>
-                                e.key === 'Enter' && check()
-                            }
+                            onKeyDown={(e) => e.key === 'Enter' && check()}
                         />
-
-                        <button
-                            className="study_btn"
-                            onClick={check}
-                            disabled={!!result}
-                        >
-                            ответить
-                        </button>
-
+                        <button className="study_btn" onClick={check} disabled={!!result}>ответить</button>
                         {result && (
                             <p className={result.ok ? 'ok' : 'bad'}>
-                                {result.ok
-                                    ? 'Верно!'
-                                    : `Неверно. Правильно: ${result.correct}`}
+                                {result.ok ? 'Верно!' : `Неверно. Правильно: ${result.correct}`}
                             </p>
                         )}
-
-                        <button className="study_btn" onClick={shuffle}>
-                            перемешать
-                        </button>
+                        <button className="study_btn" onClick={shuffle}>перемешать</button>
                     </>
                 ) : (
-                    <p className="notwords">
-                        Нажмите «+», чтобы добавить
-                    </p>
+                    <p className="notwords">Нажмите «+», чтобы добавить</p>
                 )}
 
                 {!showForm && message && <p>{message}</p>}
@@ -324,75 +222,12 @@ export default function Deck() {
                 <div className="modal_bg">
                     <div className="modal">
                         <h2>Добавить слово</h2>
-
-                        <input
-                            value={word}
-                            onChange={(e) => {
-                                setWord(e.target.value);
-                                setMessage('');
-                            }}
-                            placeholder="английское слово"
-                        />
-
-                        <div className="translation_options">
-                            {loadingTranslation && (
-                                <p>Ищу варианты перевода...</p>
-                            )}
-
-                            {!loadingTranslation && translations.length > 0 && (
-                                <>
-                                    <p>Возможные значения:</p>
-
-                                    {translations.map((item, index) => (
-                                        <button
-                                            key={index}
-                                            type="button"
-                                            className="study_btn"
-                                            onClick={() => setTranslation(item)}
-                                        >
-                                            {item}
-                                        </button>
-                                    ))}
-                                </>
-                            )}
-
-                            {!loadingTranslation &&
-                                word.trim().length > 0 &&
-                                translations.length === 0 && (
-                                    <p>Подсказки пока не найдены</p>
-                                )}
-                        </div>
-
-                        <input
-                            value={translation}
-                            onChange={(e) => setTranslation(e.target.value)}
-                            placeholder="перевод"
-                        />
-
-                        <input
-                            value={comment}
-                            onChange={(e) => setComment(e.target.value)}
-                            placeholder="комментарий"
-                        />
-
-                        <button
-                            className="study_btn"
-                            onClick={handleAddWord}
-                        >
-                            Добавить
-                        </button>
-
+                        <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="слово" />
+                        <input value={translation} onChange={(e) => setTranslation(e.target.value)} placeholder="перевод" />
+                        <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="комментарий" />
+                        <button className="study_btn" onClick={handleAddWord}>Добавить</button>
+                        <button className="study_btn" onClick={() => { setShowForm(false); setMessage(''); }}>Закрыть</button>
                         <p>{message}</p>
-
-                        <button
-                            className="study_btn"
-                            onClick={() => {
-                                setShowForm(false);
-                                setMessage('');
-                            }}
-                        >
-                            Закрыть
-                        </button>
                     </div>
                 </div>
             )}
@@ -401,10 +236,7 @@ export default function Deck() {
                 <div className="list_page">
                     <div className="list_top">
                         <h2>{deck?.name}: список слов</h2>
-
-                        <button onClick={() => setShowList(false)}>
-                            Закрыть
-                        </button>
+                        <button className="study_btn" onClick={() => setShowList(false)}>Закрыть</button>
                     </div>
 
                     <input
@@ -417,27 +249,49 @@ export default function Deck() {
 
                     <ul className="word_list">
                         {deckItems
-                            .filter((i) =>
-                                i.word.toLowerCase().includes(
-                                    listSearch.trim().toLowerCase()
-                                )
-                            )
+                            .filter((i) => i.word.toLowerCase().includes(listSearch.trim().toLowerCase()))
                             .map((item) => (
-                                <li key={item.id}>
-                                    <span>
-                                        {item.word} — {item.translation}{' '}
-                                        {item.comment && `(${item.comment})`}
-                                    </span>
-
-                                    <button
-                                        className="del_btn"
-                                        onClick={() => handleDelete(item.id)}
-                                    >
-                                        Удалить
-                                    </button>
+                                <li key={item.id} className="word_card" onClick={() => openEdit(item)}>
+                                    <span>{item.word} — {item.translation} {item.comment && `(${item.comment})`}</span>
                                 </li>
                             ))}
                     </ul>
+                </div>
+            )}
+
+            {editItem && (
+                <div className="modal_bg">
+                    <div className="modal">
+                        <h2>Изменить слово</h2>
+                        <input
+                            value={editItem.word}
+                            onChange={(e) => setEditItem({ ...editItem, word: e.target.value })}
+                            placeholder="слово"
+                        />
+                        <input
+                            value={editItem.translation}
+                            onChange={(e) => setEditItem({ ...editItem, translation: e.target.value })}
+                            placeholder="перевод"
+                        />
+                        <input
+                            value={editItem.comment || ''}
+                            onChange={(e) => setEditItem({ ...editItem, comment: e.target.value })}
+                            placeholder="комментарий"
+                        />
+                        <select
+                            className="move_select"
+                            value={editItem.deckId}
+                            onChange={(e) => setEditItem({ ...editItem, deckId: Number(e.target.value) })}
+                        >
+                            {data.decks.map((d) => (
+                                <option key={d.id} value={d.id}>{d.name}</option>
+                            ))}
+                        </select>
+                        <button className="study_btn" onClick={handleSaveEdit}>Сохранить</button>
+                        <button className="study_btn" onClick={handleDeleteEdit}>Удалить слово</button>
+                        <button className="study_btn" onClick={() => setEditItem(null)}>Закрыть</button>
+                        <p>{editMessage}</p>
+                    </div>
                 </div>
             )}
 

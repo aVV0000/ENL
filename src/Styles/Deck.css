@@ -216,3 +216,22 @@
 .swap_btn:hover {
     background-color: rgb(80, 72, 72);
 }
+
+.editable {
+    cursor: pointer;
+}
+
+.word_card {
+    cursor: pointer;
+}
+
+.word_card:hover {
+    background-color: rgb(80, 72, 72) !important;
+}
+
+.move_select {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: clamp(0.95rem, 1.5vw, 1rem);
+}

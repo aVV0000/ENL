@@ -101,3 +101,9 @@
         overflow-wrap: anywhere;
     }
 }
+
+.deck {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
