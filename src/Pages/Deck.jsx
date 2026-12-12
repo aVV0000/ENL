@@ -6,6 +6,8 @@ import { loadData, saveData } from '../api';
 import '../Styles/Deck.css';
 import '../Styles/Plus.css';
 
+const dayKey = (d = new Date()) => d.toLocaleDateString('sv-SE');
+
 export default function Deck() {
     const { id } = useParams();
     const deckId = Number(id);
@@ -81,6 +83,43 @@ export default function Deck() {
         const expected = reversed ? current.word : current.translation;
         const ok = answer.trim().toLowerCase() === expected.trim().toLowerCase();
         setResult({ ok, correct: expected });
+
+        const today = dayKey();
+        const days = { ...(data.stats?.days || {}) };
+        const day = { answers: 0, learned: 0, forgotten: 0, ...days[today] };
+        day.answers += 1;
+
+        const item = { ...current };
+        if (ok) {
+            item.correct = (item.correct || 0) + 1;
+            item.wrong = 0;
+            if (!item.learned && item.correct >= 3) {
+                item.learned = true;
+                item.learnedAt = Date.now();
+                day.learned += 1;
+            }
+        } else {
+            item.wrong = (item.wrong || 0) + 1;
+            item.correct = 0;
+            if (item.wrong >= 3) {
+                if (item.learned) {
+                    item.learned = false;
+                    day.forgotten += 1;
+                }
+                item.wrong = 0;
+            }
+        }
+        days[today] = day;
+
+        save(
+            {
+                ...data,
+                items: data.items.map((i) => (i.id === item.id ? item : i)),
+                stats: { ...(data.stats || {}), days },
+            },
+            'Не удалось сохранить прогресс'
+        );
+
         setTimeout(() => {
             setIndex((i) => i + 1);
             setAnswer('');
@@ -252,7 +291,9 @@ export default function Deck() {
                             .filter((i) => i.word.toLowerCase().includes(listSearch.trim().toLowerCase()))
                             .map((item) => (
                                 <li key={item.id} className="word_card" onClick={() => openEdit(item)}>
-                                    <span>{item.word} — {item.translation} {item.comment && `(${item.comment})`}</span>
+                                    <span>
+                                        {item.learned ? '✓ ' : ''}{item.word} — {item.translation} {item.comment && `(${item.comment})`}
+                                    </span>
                                 </li>
                             ))}
                     </ul>

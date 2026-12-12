@@ -38,7 +38,7 @@ app.post('/register', async (req, res) => {
     if (await users.findOne({ username })) return res.status(409).json({ error: 'Имя занято' });
 
     const passwordHash = await bcrypt.hash(password, 10);
-    await users.insertOne({ username, passwordHash, items: [], decks: [] });
+    await users.insertOne({ username, passwordHash, items: [], decks: [], stats: {} });
     res.json({ token: jwt.sign({ username }, SECRET, { expiresIn: '365d' }) });
   } catch (e) {
     console.error(e);
@@ -74,7 +74,7 @@ app.get('/data', auth, async (req, res) => {
   try {
     const user = await users.findOne({ username: req.user });
     if (!user) return res.status(401).json({ error: 'Нужен вход' });
-    res.json({ items: user.items || [], decks: user.decks || [] });
+    res.json({ items: user.items || [], decks: user.decks || [], stats: user.stats || {} });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Ошибка сервера' });
@@ -83,10 +83,12 @@ app.get('/data', auth, async (req, res) => {
 
 app.put('/data', auth, async (req, res) => {
   try {
-    const { items, decks } = req.body;
+    const { items, decks, stats } = req.body;
     if (!Array.isArray(items) || !Array.isArray(decks))
       return res.status(400).json({ error: 'Неверные данные' });
-    const r = await users.updateOne({ username: req.user }, { $set: { items, decks } });
+    const set = { items, decks };
+    if (stats && typeof stats === 'object') set.stats = stats;
+    const r = await users.updateOne({ username: req.user }, { $set: set });
     if (!r.matchedCount) return res.status(401).json({ error: 'Нужен вход' });
     res.json({ ok: true });
   } catch (e) {
