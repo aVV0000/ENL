@@ -75,18 +75,18 @@ function Menu() {
 
       <button className="Sing" onClick={() => navigate(localStorage.getItem('token') ? '/Account' : '/Sing')}>sing up</button>
       <div className="achievements">
-        <h1>Your achievements</h1>
+        <h1>Ваши достижения</h1>
       </div>
       <div className='line'></div>
       <div className='achievements_text'>
-        <p>You know <span className="new_words_time"> {s.month} </span> more words than you did a month ago </p>
+        <p>Вы знаете на <span className="new_words_time"> {s.month} </span>  больше слов, чем знали месяц назад. </p>
         <br />
-        <p>A total of <span className='new_words_time_all'> {s.total} </span>new words have been learned</p>
+        <p>Всего выучено <span className='new_words_time_all'> {s.total} </span> новых слов</p>
         <br />
-        <p>You’ve kept the streak going for <span className='fire'>{s.streak}</span>days now</p>
+        <p>ваша серия длится дней: <span className='fire'>{s.streak}</span> </p>
         <div className='goal'>
           <h2>
-            your daily word count goal{' '}
+            ваша ежедневная цель по количеству слов{' '}
             {editingGoal ? (
               <span className='day'>
                 ({s.today}/
@@ -112,7 +112,7 @@ function Menu() {
         </div>
 
         <button className='start_learning' onClick={() => navigate('/' + (localStorage.getItem('lastStudy') || 'Words'))}>
-          start learning
+          Перейти к изучению
         </button>
       </div>
     </div>
