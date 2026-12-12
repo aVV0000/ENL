@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../Styles/NavigaTionButton.css';
+import '../Styles/Navigation_button.css';
 
 export default function NavigaTionButton() {
     const [open, setOpen] = useState(false);
