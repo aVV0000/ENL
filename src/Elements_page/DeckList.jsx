@@ -157,28 +157,26 @@ function openEdit(d) {
                 <Back_button />
             </div>
 
-            {editDeck && (
-                <div className="modal_bg">
-                    <div className="modal">
-                        <h2>Стопка</h2>
-                        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="название" />
-                        <select
-                         className="move_select"
-                        value={targetPage}
-                       onChange={(e) => setTargetPage(e.target.value)}
-                           >
-                    {SECTIONS.map((s) => (
-                      <option key={s.value} value={s.value}>{s.name}</option>
-                            ))}
-                            </select>
-                        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="название" />
-                        <button className="study_btn" onClick={handleRename}>Сохранить</button>
-                        <button className="study_btn" onClick={handleDeleteDeck}>Удалить стопку</button>
-                        <button className="study_btn" onClick={() => setEditDeck(null)}>Закрыть</button>
-                        <p>{message}</p>
-                    </div>
-                </div>
-            )}
+{editDeck && (
+    <div className="modal_bg">
+        <div className="modal">
+            <h2>Стопка</h2>
+            <select
+                className="move_select"
+                value={targetPage}
+                onChange={(e) => setTargetPage(e.target.value)}
+            >
+                {SECTIONS.map((s) => (
+                    <option key={s.value} value={s.value}>{s.name}</option>
+                ))}
+            </select>
+            <button className="study_btn" onClick={handleRename}>Сохранить</button>
+            <button className="study_btn" onClick={handleDeleteDeck}>Удалить стопку</button>
+            <button className="study_btn" onClick={() => setEditDeck(null)}>Закрыть</button>
+            <p>{message}</p>
+        </div>
+    </div>
+)}
         </div>
     );
 }
