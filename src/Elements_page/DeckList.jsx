@@ -13,6 +13,8 @@ const SECTIONS = [
     { value: 'Rules', name: 'Правила' },
 ];
 
+const [targetPage, setTargetPage] = useState(page);
+
 export default function DeckList({ page }) {
     const [data, setData] = useState({ items: [], decks: [] });
     const [search, setSearch] = useState('');
@@ -35,11 +37,12 @@ export default function DeckList({ page }) {
         .filter((d) => d.page === page)
         .filter((d) => d.name.toLowerCase().includes(search.trim().toLowerCase()));
 
-    function openEdit(d) {
-        setEditDeck(d);
-        setName(d.name);
-        setMessage('');
-    }
+function openEdit(d) {
+    setEditDeck(d);
+    setName(d.name);
+    setTargetPage(d.page);
+    setMessage('');
+}
 
     function startPress(d) {
         longPressed.current = false;
@@ -158,6 +161,16 @@ export default function DeckList({ page }) {
                 <div className="modal_bg">
                     <div className="modal">
                         <h2>Стопка</h2>
+                        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="название" />
+                        <select
+                         className="move_select"
+                        value={targetPage}
+                       onChange={(e) => setTargetPage(e.target.value)}
+                           >
+                    {SECTIONS.map((s) => (
+                      <option key={s.value} value={s.value}>{s.name}</option>
+                            ))}
+                            </select>
                         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="название" />
                         <button className="study_btn" onClick={handleRename}>Сохранить</button>
                         <button className="study_btn" onClick={handleDeleteDeck}>Удалить стопку</button>
